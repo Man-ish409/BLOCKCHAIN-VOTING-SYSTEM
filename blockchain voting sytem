@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Blockchain Voting System</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+    text-align:center;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:400px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+input,select,button{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    font-size:16px;
+}
+
+button{
+    background:#28a745;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#218838;
+}
+
+.block{
+    background:white;
+    margin:15px auto;
+    max-width:500px;
+    padding:15px;
+    border-left:6px solid green;
+    text-align:left;
+    box-shadow:0 0 5px rgba(0,0,0,0.2);
+}
+</style>
+
+</head>
+<body>
+
+<h2>Blockchain Voting System</h2>
+
+<div class="container">
+
+<input type="text" id="voter" placeholder="Enter Voter Name">
+
+<select id="candidate">
+<option>Ishan</option>
+<option>manish</option>
+<option>rahul</option>
+</select>
+
+<button onclick="vote()">Vote</button>
+
+</div>
+
+<h3>Blockchain Records</h3>
+
+<div id="blockchain"></div>
+
+<script>
+
+let blockchain=[];
+
+function simpleHash(text){
+    let hash=0;
+    for(let i=0;i<text.length;i++){
+        hash+=text.charCodeAt(i);
+    }
+    return hash.toString(16);
+}
+
+function vote(){
+
+    let voter=document.getElementById("voter").value;
+    let candidate=document.getElementById("candidate").value;
+
+    if(voter==""){
+        alert("Please enter voter name.");
+        return;
+    }
+
+    let previousHash=
+    blockchain.length==0 ?
+    "0000":
+    blockchain[blockchain.length-1].hash;
+
+    let block={
+        index:blockchain.length+1,
+        voter:voter,
+        candidate:candidate,
+        previousHash:previousHash
+    };
+
+    block.hash=simpleHash(
+        block.index+
+        block.voter+
+        block.candidate+
+        block.previousHash
+    );
+
+    blockchain.push(block);
+
+    document.getElementById("voter").value="";
+
+    displayBlockchain();
+}
+
+function displayBlockchain(){
+
+    let output="";
+
+    blockchain.forEach(block=>{
+
+        output+=`
+        <div class="block">
+            <h4>Block ${block.index}</h4>
+            <p><b>Voter:</b> ${block.voter}</p>
+            <p><b>Candidate:</b> ${block.candidate}</p>
+            <p><b>Previous Hash:</b> ${block.previousHash}</p>
+            <p><b>Hash:</b> ${block.hash}</p>
+        </div>
+        `;
+    });
+
+    document.getElementById("blockchain").innerHTML=output;
+}
+
+</script>
+
+</body>
+</html>
